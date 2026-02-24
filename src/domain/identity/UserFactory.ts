@@ -3,7 +3,7 @@ import { User } from './User';
 
 export class UserFactory {
   static create({ tenantId, email, passwordHash, role }: {
-    tenantId: string;
+    tenantId: string | null;
     email: string;
     passwordHash: string;
     role: string;

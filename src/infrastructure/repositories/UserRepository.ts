@@ -2,13 +2,35 @@ import { User } from '../../domain/identity/User';
 import prisma from '../prisma/prismaClient';
 
 export class UserRepository {
-  async findByEmail(email: string, tenantId: string): Promise<User | null> {
+  async findByEmail(email: string, tenantId: string | null): Promise<User | null> {
     const record = await prisma.user.findUnique({
       where: {
         tenantId_email: {
-          tenantId,
+          tenantId: tenantId as string,
           email,
         },
+      },
+    });
+
+    if (!record) return null;
+
+    return new User({
+      id: record.id,
+      tenantId: record.tenantId,
+      email: record.email,
+      passwordHash: record.passwordHash,
+      role: record.role,
+      isActive: record.isActive,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+    });
+  }
+
+  async findGlobalByEmail(email: string): Promise<User | null> {
+    const record = await prisma.user.findFirst({
+      where: {
+        email,
+        tenantId: null as any,
       },
     });
 
@@ -34,10 +56,11 @@ export class UserRepository {
         passwordHash: user.passwordHash.value,
         role: user.role,
         isActive: user.isActive,
+        tenantId: user.tenantId as any,
       },
       create: {
         id: user.id,
-        tenantId: user.tenantId,
+        tenantId: user.tenantId as any,
         email: user.email.value,
         passwordHash: user.passwordHash.value,
         role: user.role,

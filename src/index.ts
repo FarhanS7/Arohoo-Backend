@@ -2,8 +2,8 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
-import prisma from './infrastructure/prisma/prismaClient';
 import authRoutes from './presentation/auth/authRoutes';
+import tenantRoutes from './presentation/tenant/tenantRoutes';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -15,7 +15,7 @@ app.use((req, res, next) => {
   // In development, allow localhost and local IP addresses
   const isDevelopment = process.env.NODE_ENV !== 'production';
   const isAllowedOrigin = origin && (
-    origin.startsWith('http://localhost') || 
+    origin.startsWith('http://localhost') ||
     origin.startsWith('http://127.0.0.1') ||
     origin.startsWith('http://10.') || // Local network IP range
     origin === process.env.FRONTEND_URL
@@ -43,12 +43,10 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/tenants', tenantRoutes);
 
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
 });
-
-export { app, prisma };
-
 
 

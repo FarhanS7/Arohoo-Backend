@@ -1,6 +1,6 @@
 export class User {
   readonly id: string;
-  readonly tenantId: string;
+  readonly tenantId: string | null;
   public email: { value: string };
   public passwordHash: { value: string };
   public role: string;
@@ -10,7 +10,7 @@ export class User {
 
   constructor(data: {
     id: string;
-    tenantId: string;
+    tenantId: string | null;
     email: string;
     passwordHash: string;
     role: string;
