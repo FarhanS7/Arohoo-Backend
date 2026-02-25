@@ -14,10 +14,10 @@ const JWT_EXPIRES_IN = '7d';
 // POST /auth/register
 router.post('/register', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { tenantId, email, password, role } = req.body;
+    const { email, password, role } = req.body;
 
-    if (!tenantId || !email || !password || !role) {
-      res.status(400).json({ error: 'tenantId, email, password, and role are required' });
+    if (!email || !password || !role) {
+      res.status(400).json({ error: 'email, password, and role are required' });
       return;
     }
 
@@ -30,7 +30,6 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
     const passwordHash = await bcrypt.hash(password, 12);
 
     const user = await registerService.execute({
-      tenantId,
       email,
       passwordHash,
       role: role.toUpperCase(),
@@ -50,6 +49,10 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
       res.status(409).json({ error: err.message });
       return;
     }
+    if (err.message === 'Tenant not found') {
+      res.status(400).json({ error: 'The provided Tenant ID is invalid' });
+      return;
+    }
     console.error('Register error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -58,14 +61,14 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
 // POST /auth/login
 router.post('/login', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { tenantId, email, password } = req.body;
+    const { email, password } = req.body;
 
-    if (!tenantId || !email || !password) {
-      res.status(400).json({ error: 'tenantId, email, and password are required' });
+    if (!email || !password) {
+      res.status(400).json({ error: 'Email and password are required' });
       return;
     }
 
-    const user = await userRepo.findByEmail(email, tenantId);
+    const user = await userRepo.findByEmail(email);
 
     if (!user) {
       res.status(401).json({ error: 'Invalid credentials' });
